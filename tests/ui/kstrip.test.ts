@@ -145,6 +145,8 @@ describe("explorer: running and stepping", () => {
     const ref = runExplorer({ variant: "mono-1:1", k: 3, t: 1, s: null, policy: "strategy-aware", seed: 1 });
     const steps = buildSteps(ref);
     expect(text(panels, "#kx-run-status")).toContain("Completed");
+    // the board starts before the first move, so the run tells the user how to proceed
+    expect(text(panels, "#kx-run-status")).toContain("Press Next or Play to step through the move log.");
     expect(caption(panels)).toBe(`Step 1 of ${steps.length}: ${steps[0]?.title}`);
     const slider = panels.querySelector("#kx-slider") as HTMLInputElement;
     expect(slider.max).toBe(String(steps.length - 1));

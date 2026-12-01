@@ -448,6 +448,10 @@ export function mountKStrip(
       sub = "explore";
       setRun(res, 0);
       refreshAvailability();
+      // The stepper starts before the first move, so the board is empty: tell the
+      // user the run finished and bring the result panel into view.
+      runStatus.textContent += " Press Next or Play to step through the move log.";
+      runSection.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     };
     const fail = (msg: string): void => {
       if (destroyed) {
