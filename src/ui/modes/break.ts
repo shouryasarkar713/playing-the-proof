@@ -33,6 +33,7 @@ import type { TimelineHandle } from "../timeline.ts";
 import { renderInvariants } from "../panels/invariants.ts";
 import { renderStrategy } from "../panels/strategy.ts";
 import { renderBranches } from "../panels/branches.ts";
+import { caseHoverNodes } from "../casehover.ts";
 import { renderWhy } from "../panels/why.ts";
 import {
   clientToLocal,
@@ -187,10 +188,18 @@ export function mountBreak(
     return tree.transactions.length - chain.size;
   };
 
+  let hoverCase: string | null = null;
+  const setHover = (id: string | null): void => {
+    if (hoverCase !== id) {
+      hoverCase = id;
+      shell.render();
+    }
+  };
+
   const paintPanels = (state: GameState): void => {
     const stats = sessionStats(state);
     renderStrategy(strategyEl, state, stats, statusBadge(state, shell.ctx));
-    renderBranches(branchEl, branchInteractions(state, shell.ctx));
+    renderBranches(branchEl, branchInteractions(state, shell.ctx), setHover);
     renderWhy(whyEl, nodeExplanation(state, shell.ctx));
     paintOutcome(state);
     renderInvariants(invEl, invariantStatuses(state, shell.ctx));
@@ -442,6 +451,14 @@ export function mountBreak(
         wi += 1;
       }
     }
+    out.push(
+      ...caseHoverNodes(
+        caseWash(state, shell.ctx),
+        view,
+        hoverCase,
+        shell.overlays().casemap,
+      ),
+    );
     let cursor: number | null = null;
     try {
       cursor = shell.store.cursorTxnId();

@@ -2393,3 +2393,22 @@ body:has(.win-card) .pt-maker {
 #zoom-core[hidden] {
   display: none;
 }
+
+/* ---------- 12d. reply-class hover: readable regions ---------- */
+.branch-row {
+  cursor: default;
+}
+.branch-row:hover,
+.branch-row:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 1px;
+}
+.viz-case-name {
+  paint-order: stroke;
+  stroke: var(--bg-panel);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.viz-case-hover {
+  pointer-events: none;
+}

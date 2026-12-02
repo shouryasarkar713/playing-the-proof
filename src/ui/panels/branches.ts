@@ -24,6 +24,7 @@ export function branchLabel(
 export function renderBranches(
   el: HTMLElement,
   info: readonly BranchInfo[] | null,
+  onHover: (caseId: string | null) => void = () => undefined,
 ): void {
   el.replaceChildren();
   if (info === null) {
@@ -43,6 +44,13 @@ export function renderBranches(
     tag.textContent = branchLabel(b.interaction) ?? "";
     tag.title = BRANCH_MEANING[kind];
     li.append(tag, document.createTextNode(` ${b.caseId}`));
+    li.tabIndex = 0;
+    li.classList.add("branch-row");
+    li.title = "Hover or focus to show this region on the board";
+    li.addEventListener("mouseenter", () => onHover(b.caseId));
+    li.addEventListener("mouseleave", () => onHover(null));
+    li.addEventListener("focus", () => onHover(b.caseId));
+    li.addEventListener("blur", () => onHover(null));
     li.setAttribute(
       "aria-label",
       `${b.caseId}: ${branchLabel(b.interaction) ?? ""} — ${BRANCH_MEANING[kind]}`,
@@ -55,4 +63,12 @@ export function renderBranches(
   legend.textContent =
     "Interactive: verified exactly, play freely. Guided: follows the verified path, each move re-checked. Not encoded: ends as uncovered.";
   el.appendChild(legend);
+  const hint = document.createElement("p");
+  hint.className = "honesty branch-legend";
+  hint.textContent =
+    "Hover or focus a row to light up its region on the board; press C to name every region." +
+    (info.some((b) => /^k7:b0:(sector|central)-/.test(b.caseId))
+      ? " In sector-345 the digits are the three of the six 4-holes that survive B0; sector = consecutive survivors, central = alternating."
+      : "");
+  el.appendChild(hint);
 }

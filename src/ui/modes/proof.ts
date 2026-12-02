@@ -3,6 +3,7 @@
 // strategy/why/invariants panels, win card, keyboard map.
 import { startSession } from "../../session/commit.ts";
 import {
+  caseWash,
   branchInteractions,
   caseData,
   invariantStatuses,
@@ -26,6 +27,7 @@ import type { TimelineHandle } from "../timeline.ts";
 import { renderInvariants } from "../panels/invariants.ts";
 import { renderStrategy } from "../panels/strategy.ts";
 import { branchLabel, renderBranches } from "../panels/branches.ts";
+import { caseHoverNodes } from "../casehover.ts";
 import { renderWhy } from "../panels/why.ts";
 import {
   clientToLocal,
@@ -97,11 +99,19 @@ export function mountProof(
   cardHost.id = "win-card-host";
   panels.append(strategyEl, branchEl, whyEl, invEl, sampleRow, timelineEl, cardHost);
 
+  let hoverCase: string | null = null;
+  const setHover = (id: string | null): void => {
+    if (hoverCase !== id) {
+      hoverCase = id;
+      shell.render();
+    }
+  };
+
   const paintPanels = (state: GameState): void => {
     const stats = sessionStats(state);
     renderStrategy(strategyEl, state, stats, statusBadge(state, shell.ctx));
     const branches = branchInteractions(state, shell.ctx);
-    renderBranches(branchEl, branches);
+    renderBranches(branchEl, branches, setHover);
     renderWhy(whyEl, nodeExplanation(state, shell.ctx));
     renderInvariants(invEl, invariantStatuses(state, shell.ctx));
     paintSamples(state);
@@ -296,6 +306,14 @@ export function mountProof(
     if (shell.overlays().casemap) {
       layer.push(...caseLayer());
     }
+    layer.push(
+      ...caseHoverNodes(
+        caseWash(state, shell.ctx),
+        shell.view(),
+        hoverCase,
+        shell.overlays().casemap,
+      ),
+    );
     shell.setExtraLayer(layer);
   });
 
