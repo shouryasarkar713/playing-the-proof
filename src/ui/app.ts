@@ -194,6 +194,7 @@ export function createShell(
   // distant Breaker point (and Maker's distant reply) cannot shrink the
   // figure to a speck. The button appears only when outliers exist.
   let zoomCore = false;
+  let wasTerminal = false;
   const zoomBtn = document.createElement("button");
   zoomBtn.type = "button";
   zoomBtn.id = "zoom-core";
@@ -264,6 +265,7 @@ export function createShell(
     holeFacts = null;
     holeMemo.clear();
     zoomCore = false;
+    wasTerminal = false;
     // Render callbacks belong to modes; a switch drops them (fresh mount
     // re-registers). The store subscription (below) is shell-level.
   };
@@ -316,9 +318,16 @@ export function createShell(
       for (const cb of [...renderCbs]) {
         cb(state);
       }
-      const view = shell.view();
       const allPts = state.points.map((p) => p.pt);
       const hasOutliers = coreFitPoints(allPts).length < allPts.length;
+      // When a game ends with far outliers on the board, open the final figure
+      // zoomed to its main cluster (the button still toggles it back).
+      const isTerminal = state.terminal !== null;
+      if (isTerminal && !wasTerminal && hasOutliers) {
+        zoomCore = true;
+      }
+      wasTerminal = isTerminal;
+      const view = shell.view();
       zoomBtn.hidden = !(hasOutliers || zoomCore);
       zoomBtn.textContent = zoomCore ? "Show all points" : "Zoom to main figure";
       zoomBtn.title = zoomCore
