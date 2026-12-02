@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Rat } from "../../src/geometry/rat.ts";
 import { pt } from "../../src/geometry/pt.ts";
 import {
+  coreFitPoints,
   autoFit,
   niceScalar,
   ratToNumber,
@@ -89,5 +90,20 @@ describe("autoFit (§17.3)", () => {
   it("empty board yields the default view", () => {
     const view = autoFit([], 800, 600);
     expect(view.s.toString()).toBe("50/1");
+  });
+});
+
+describe("coreFitPoints", () => {
+  const P = (x: number, y: number) => pt(Rat.make(BigInt(x)), Rat.make(BigInt(y)));
+  it("drops far outliers and keeps the main cluster", () => {
+    const cluster = [P(0, 0), P(10, 0), P(12, 8), P(5, 13), P(-3, 8), P(4, 4)];
+    const out = coreFitPoints([...cluster, P(-5000, -5000), P(5000, 5000)]);
+    expect(out.length).toBe(cluster.length);
+  });
+  it("returns everything when nothing is far away or points are few", () => {
+    const few = [P(0, 0), P(1, 1), P(2, 5)];
+    expect(coreFitPoints(few).length).toBe(3);
+    const ok = [P(0, 0), P(10, 0), P(12, 8), P(5, 13), P(-3, 8), P(30, 30)];
+    expect(coreFitPoints(ok).length).toBe(ok.length);
   });
 });

@@ -2382,3 +2382,14 @@ body:has(.win-card) .pt-maker {
 .terminal-card[hidden] {
   display: none;
 }
+
+/* ---------- 12c. zoom-to-main-figure button on the board ---------- */
+#zoom-core {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 6;
+}
+#zoom-core[hidden] {
+  display: none;
+}

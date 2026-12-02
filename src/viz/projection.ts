@@ -159,6 +159,28 @@ export function autoFit(
   };
 }
 
+// coreFitPoints: the points a "zoom to the main figure" view fits. A point is
+// dropped when it lies more than 8 times the median distance from the
+// coordinate-wise median, so one far-away placement (and Maker's far reply)
+// no longer shrinks the rest of the figure to a speck. Display only: the
+// ranking uses floats and never feeds a geometric predicate.
+export function coreFitPoints(points: readonly Pt[]): Pt[] {
+  if (points.length < 4) {
+    return [...points];
+  }
+  const xs = points.map((p) => ratToNumber(p.x)).sort((a, b) => a - b);
+  const ys = points.map((p) => ratToNumber(p.y)).sort((a, b) => a - b);
+  const mid = (v: number[]): number => v[Math.floor(v.length / 2)] as number;
+  const mx = mid(xs);
+  const my = mid(ys);
+  const dist = (p: Pt): number =>
+    Math.max(Math.abs(ratToNumber(p.x) - mx), Math.abs(ratToNumber(p.y) - my));
+  const ds = points.map(dist).sort((a, b) => a - b);
+  const md = Math.max(mid(ds), 1e-9);
+  const core = points.filter((p) => dist(p) <= 8 * md);
+  return core.length >= 3 ? core : [...points];
+}
+
 // Exact (non-quantized) world point under integer px — the hit-test input.
 // Integer-exact rational math (cf. screenToWorldQuantized, §17.3).
 export function screenToWorldExact(px: number, py: number, view: View): Pt {

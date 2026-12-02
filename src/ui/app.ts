@@ -17,7 +17,7 @@ import type {
 import type { ExperimentFile } from "../replay/experiment.ts";
 import { startSession } from "../session/commit.ts";
 import { Store } from "../session/store.ts";
-import { autoFit } from "../viz/projection.ts";
+import { autoFit, coreFitPoints } from "../viz/projection.ts";
 import type { View } from "../viz/projection.ts";
 import { buildScene, diffScene, layerOrder } from "../viz/scene.ts";
 import type {
@@ -190,6 +190,19 @@ export function createShell(
     regions: true,
   };
   const renderCbs: Array<(state: GameState) => void> = [];
+  // "Zoom to the main figure": drops far outliers from the auto-fit so a
+  // distant Breaker point (and Maker's distant reply) cannot shrink the
+  // figure to a speck. The button appears only when outliers exist.
+  let zoomCore = false;
+  const zoomBtn = document.createElement("button");
+  zoomBtn.type = "button";
+  zoomBtn.id = "zoom-core";
+  zoomBtn.hidden = true;
+  zoomBtn.addEventListener("click", () => {
+    zoomCore = !zoomCore;
+    shell.render();
+  });
+  svg.parentElement?.appendChild(zoomBtn);
   // Hole-analysis override (fixture facts) + memo by state hash (states are
   // immutable; analysis is pure in points/k/budget — re-renders are free).
   let holeFacts: HoleAnalysis | null = null;
@@ -250,6 +263,7 @@ export function createShell(
     extra = [];
     holeFacts = null;
     holeMemo.clear();
+    zoomCore = false;
     // Render callbacks belong to modes; a switch drops them (fresh mount
     // re-registers). The store subscription (below) is shell-level.
   };
@@ -289,11 +303,8 @@ export function createShell(
     ctx,
     svg,
     view(): View {
-      return autoFit(
-        store.current().points.map((p) => p.pt),
-        curW(),
-        curH(),
-      );
+      const all = store.current().points.map((p) => p.pt);
+      return autoFit(zoomCore ? coreFitPoints(all) : all, curW(), curH());
     },
     render(): void {
       const t0 = performance.now();
@@ -306,6 +317,13 @@ export function createShell(
         cb(state);
       }
       const view = shell.view();
+      const allPts = state.points.map((p) => p.pt);
+      const hasOutliers = coreFitPoints(allPts).length < allPts.length;
+      zoomBtn.hidden = !(hasOutliers || zoomCore);
+      zoomBtn.textContent = zoomCore ? "Show all points" : "Zoom to main figure";
+      zoomBtn.title = zoomCore
+        ? "Fit every point again"
+        : "A far-away point is shrinking the figure; zoom to the main cluster";
       const holes: HoleAnalysis = holeFacts ?? renderHoles(state);
       lastHoles = holes;
       const next = buildScene(
