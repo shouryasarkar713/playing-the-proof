@@ -106,4 +106,8 @@ describe("coreFitPoints", () => {
     const ok = [P(0, 0), P(10, 0), P(12, 8), P(5, 13), P(-3, 8), P(30, 30)];
     expect(coreFitPoints(ok).length).toBe(ok.length);
   });
+  it("never trims a small board (a k = 5 win keeps all five vertices)", () => {
+    const small = [P(0, 0), P(1, 0), P(-5, 7), P(40, -3), P(2, 90)];
+    expect(coreFitPoints(small).length).toBe(5);
+  });
 });
