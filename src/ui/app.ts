@@ -18,6 +18,7 @@ import type { ExperimentFile } from "../replay/experiment.ts";
 import { startSession } from "../session/commit.ts";
 import { Store } from "../session/store.ts";
 import { autoFit, coreFitPoints } from "../viz/projection.ts";
+import { crowdedRings } from "./crowded.ts";
 import type { View } from "../viz/projection.ts";
 import { buildScene, diffScene, layerOrder } from "../viz/scene.ts";
 import type {
@@ -347,7 +348,11 @@ export function createShell(
         },
         view,
       );
-      const ordered = layerOrder([...next.nodes, ...extra]);
+      const ordered = layerOrder([
+        ...next.nodes,
+        ...extra,
+        ...crowdedRings(state.points, view),
+      ]);
       const patch = diffScene(prev, { nodes: ordered });
       applyScene(svg, ordered, patch, keys);
       prev = { nodes: ordered };

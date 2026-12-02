@@ -50,6 +50,7 @@ import type { ConvexPoly } from "../../geometry/poly.ts";
 import type { GameState, StrategyStart } from "../../game/types.ts";
 import type { ModeHandle, Shell } from "../app.ts";
 import { makeDismissable } from "../panels/dismissable.ts";
+import { crowdNote } from "../crowded.ts";
 import type { SceneNode } from "../../viz/scene.ts";
 
 const HONESTY_FOOTER =
@@ -334,6 +335,13 @@ export function mountBreak(
         honest.className = "honesty";
         honest.textContent = card.honesty;
         box.appendChild(honest);
+        const crowd = crowdNote(state, shell.view());
+        if (crowd !== null) {
+          const cp = document.createElement("p");
+          cp.className = "honesty";
+          cp.textContent = crowd;
+          box.appendChild(cp);
+        }
       }
     } else if (terminal.kind === "uncovered") {
       const head = document.createElement("h3");

@@ -40,6 +40,7 @@ import type { Pt } from "../../geometry/pt.ts";
 import type { GameState, StrategyStart } from "../../game/types.ts";
 import type { ModeHandle, Shell } from "../app.ts";
 import { makeDismissable } from "../panels/dismissable.ts";
+import { crowdNote } from "../crowded.ts";
 import type { SceneNode } from "../../viz/scene.ts";
 
 function pointsAttr(pts: readonly Pt[], view: View): string {
@@ -205,6 +206,13 @@ export function mountProof(
     honest.className = "honesty";
     honest.textContent = card.honesty;
     box.appendChild(honest);
+    const crowd = crowdNote(state, shell.view());
+    if (crowd !== null) {
+      const cp = document.createElement("p");
+      cp.className = "honesty";
+      cp.textContent = crowd;
+      box.appendChild(cp);
+    }
     const again = document.createElement("button");
     again.textContent = "Play again";
     again.addEventListener("click", () => boot());
