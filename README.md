@@ -21,7 +21,7 @@ The software demonstrates and checks encoded constructions; it does **not** re-p
 ## Capabilities
 
 - **Proof mode** for k = 5, 6, 7 (Das–Valla Lemmas 6, 7, 8) and a **guided walkthrough for k = 8** (Lemma 9; some branches are not encoded and end as typed *uncovered* terminals): guided stepping with sample replies per case, autoplay, a timeline with branching, tier-labelled explanations and live invariant lamps.
-- **Break the Proof**: play Breaker freely against the encoded Maker, with threat previews, classification of every reply, and honest *uncovered* terminals when you leave the encoded domain.
+- **Break the Proof**: play Breaker freely against the encoded Maker, with threat previews, classification of every reply, and honest *uncovered* terminals when you leave the encoded domain. The result card can be hidden to inspect the figure, a *Zoom to main figure* button appears when a far-away point shrinks the board, overlapping points are ringed, and hovering a Reply classes row lights up its region on the board (key C names every region).
 - **Sandbox**: free placement in either colour, typed exact coordinates, hole browsing, hole counts, the Overmars-29 preset, and a switch between the monochromatic and bichromatic winning rule.
 - **k-strip explorer**: an executable form of the recursive k-strip strategy of Džuklevski et al. (Theorems 3, 4, 5) with cost estimates, cones, pairing, a counting ledger, three Breaker policies and per-run exact verification, for a table of verified configurations.
 - **Parameter Laboratory**: classifies any (model, k, bias, rule) configuration as *theorem-backed*, *experimental* or *not covered*, with citations and limitations, plus a bounded simulation labelled as observation only.
