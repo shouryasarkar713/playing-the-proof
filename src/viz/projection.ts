@@ -165,8 +165,12 @@ export function autoFit(
 // coordinate-wise median, so a single far placement (and Maker's far reply)
 // no longer shrinks the rest to a speck, while the vertices of a small board
 // (such as a k = 5 win) are never hidden. Display only: the ranking uses
-// floats and never feeds a geometric predicate.
-export function coreFitPoints(points: readonly Pt[]): Pt[] {
+// floats and never feeds a geometric predicate. Indices in `keep` (the corners
+// of a winning hole) are never dropped, so the hole is never clipped.
+export function coreFitPoints(
+  points: readonly Pt[],
+  keep: ReadonlySet<number> = new Set<number>(),
+): Pt[] {
   if (points.length < 7) {
     return [...points];
   }
@@ -179,7 +183,7 @@ export function coreFitPoints(points: readonly Pt[]): Pt[] {
     Math.max(Math.abs(ratToNumber(p.x) - mx), Math.abs(ratToNumber(p.y) - my));
   const ds = points.map(dist).sort((a, b) => a - b);
   const q75 = Math.max(ds[Math.floor(0.75 * (ds.length - 1))] as number, 1e-9);
-  const core = points.filter((p) => dist(p) <= 8 * q75);
+  const core = points.filter((p, i) => keep.has(i) || dist(p) <= 8 * q75);
   return core.length >= 3 ? core : [...points];
 }
 

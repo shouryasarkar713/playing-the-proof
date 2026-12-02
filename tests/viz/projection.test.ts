@@ -110,4 +110,11 @@ describe("coreFitPoints", () => {
     const small = [P(0, 0), P(1, 0), P(-5, 7), P(40, -3), P(2, 90)];
     expect(coreFitPoints(small).length).toBe(5);
   });
+  it("never drops a protected point even when it is far away", () => {
+    const cluster = [P(0, 0), P(10, 0), P(12, 8), P(5, 13), P(-3, 8), P(4, 4)];
+    const far = P(5000, 5000);
+    const pts = [...cluster, far, P(-5000, -5000)];
+    const out = coreFitPoints(pts, new Set([6]));
+    expect(out.length).toBe(cluster.length + 1);
+  });
 });

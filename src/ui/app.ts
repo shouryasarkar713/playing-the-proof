@@ -158,6 +158,26 @@ function defaultConfig(): Configuration {
 // modes boot on top via startSandbox/startProof/toEntry below. Registries
 // are wired by the caller (main.ts passes the live maps; tests may pass
 // empty ones) — ui/ never imports strategy/ or verification/ (§18.1).
+// Indices of the points that are corners of a winning hole: the zoom view
+// must never drop these, or the hole's fill is drawn clipped.
+function witnessIdx(state: GameState): Set<number> {
+  const ids = new Set<string>();
+  if (state.terminal?.kind === "maker-won") {
+    for (const h of state.terminal.witness) {
+      for (const v of h.verts) {
+        ids.add(String(v));
+      }
+    }
+  }
+  const out = new Set<number>();
+  state.points.forEach((p, i) => {
+    if (ids.has(String(p.id))) {
+      out.add(i);
+    }
+  });
+  return out;
+}
+
 export function createShell(
   svg: SVGSVGElement,
   panels: HTMLElement,
@@ -306,8 +326,13 @@ export function createShell(
     ctx,
     svg,
     view(): View {
-      const all = store.current().points.map((p) => p.pt);
-      return autoFit(zoomCore ? coreFitPoints(all) : all, curW(), curH());
+      const st = store.current();
+      const all = st.points.map((p) => p.pt);
+      return autoFit(
+        zoomCore ? coreFitPoints(all, witnessIdx(st)) : all,
+        curW(),
+        curH(),
+      );
     },
     render(): void {
       const t0 = performance.now();
@@ -320,7 +345,8 @@ export function createShell(
         cb(state);
       }
       const allPts = state.points.map((p) => p.pt);
-      const hasOutliers = coreFitPoints(allPts).length < allPts.length;
+      const hasOutliers =
+        coreFitPoints(allPts, witnessIdx(state)).length < allPts.length;
       // When a game ends with far outliers on the board, open the final figure
       // zoomed to its main cluster (the button still toggles it back).
       const isTerminal = state.terminal !== null;
