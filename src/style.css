@@ -2362,3 +2362,23 @@ body:has(.win-card) .pt-maker {
     display: none; /* the caption yields the small canvas */
   }
 }
+
+/* ---------- 12b. dismissable result cards: let the user inspect the board ---------- */
+.card-hide {
+  margin-top: 10px;
+}
+#win-card-host.card-hidden,
+#terminal-host.card-hidden {
+  background: none;
+  animation: none;
+  place-items: end center;
+}
+.card-reopen {
+  pointer-events: auto;
+  margin-bottom: 12px;
+}
+.card-reopen[hidden],
+.win-card[hidden],
+.terminal-card[hidden] {
+  display: none;
+}

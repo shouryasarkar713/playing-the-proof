@@ -49,6 +49,7 @@ import { Rat } from "../../geometry/rat.ts";
 import type { ConvexPoly } from "../../geometry/poly.ts";
 import type { GameState, StrategyStart } from "../../game/types.ts";
 import type { ModeHandle, Shell } from "../app.ts";
+import { makeDismissable } from "../panels/dismissable.ts";
 import type { SceneNode } from "../../viz/scene.ts";
 
 const HONESTY_FOOTER =
@@ -307,6 +308,8 @@ export function mountBreak(
     terminalHost.replaceChildren();
     const terminal = state.terminal;
     if (terminal === null) {
+      delete terminalHost.dataset["dismissed"];
+      terminalHost.classList.remove("card-hidden");
       return;
     }
     const box = document.createElement("div");
@@ -396,6 +399,7 @@ export function mountBreak(
     }
     box.appendChild(row);
     terminalHost.appendChild(box);
+    makeDismissable(terminalHost, box);
   };
 
   // Board layer: case-map wash (overlay-gated) + case chip on the latest

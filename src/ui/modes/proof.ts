@@ -39,6 +39,7 @@ import type { View } from "../../viz/projection.ts";
 import type { Pt } from "../../geometry/pt.ts";
 import type { GameState, StrategyStart } from "../../game/types.ts";
 import type { ModeHandle, Shell } from "../app.ts";
+import { makeDismissable } from "../panels/dismissable.ts";
 import type { SceneNode } from "../../viz/scene.ts";
 
 function pointsAttr(pts: readonly Pt[], view: View): string {
@@ -181,6 +182,8 @@ export function mountProof(
     cardHost.replaceChildren();
     const card = winCard(state);
     if (card === null) {
+      delete cardHost.dataset["dismissed"];
+      cardHost.classList.remove("card-hidden");
       return;
     }
     const box = document.createElement("div");
@@ -239,6 +242,7 @@ export function mountProof(
       }
     }
     cardHost.appendChild(box);
+    makeDismissable(cardHost, box);
   };
 
   // Case-map overlay nodes for the shell's extra layer.
